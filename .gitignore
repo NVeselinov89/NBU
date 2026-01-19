@@ -1,0 +1,8 @@
+.vs/
+*.user
+*.suo
+*.cache
+*.dbmdl
+*.pdb
+bin/
+obj/

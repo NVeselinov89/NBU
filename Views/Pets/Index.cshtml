@@ -1,0 +1,50 @@
+@model IEnumerable<petstagram.Models.Pet>
+
+@{
+    ViewBag.Title = "All Pets";
+}
+
+<h2>All Pets</h2>
+
+<div class="d-flex justify-content-end mb-3">
+    <form method="get" class="d-flex align-items-center">
+        <label class="me-2 mb-0">Sort by:</label>
+        <select name="sort" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+            <option value="newest" @(ViewBag.CurrentSort == null ? "selected" : "")>Newest</option>
+            <option value="oldest" @(ViewBag.CurrentSort == "oldest" ? "selected" : "")>Oldest</option>
+            <option value="name_asc" @(ViewBag.CurrentSort == "name_asc" ? "selected" : "")>Name (A–Z)</option>
+            <option value="name_desc" @(ViewBag.CurrentSort == "name_desc" ? "selected" : "")>Name (Z–A)</option>
+            <option value="age_asc" @(ViewBag.CurrentSort == "age_asc" ? "selected" : "")>Age (youngest)</option>
+            <option value="age_desc" @(ViewBag.CurrentSort == "age_desc" ? "selected" : "")>Age (oldest)</option>
+        </select>
+    </form>
+</div>
+
+<div style="display:flex; flex-wrap:wrap; gap:20px;">
+    @foreach (var pet in Model)
+    {
+        <div style="width:200px; border:1px solid #ccc; border-radius:8px; padding:10px; background:#f9f9f9;">
+            @if (!string.IsNullOrEmpty(pet.ImageUrl))
+            {
+                <img src="@pet.ImageUrl"
+                     style="width:100%; height:150px; object-fit:cover; border-radius:5px;" />
+            }
+            else
+            {
+                <div style="height:150px; background:#eee; display:flex; align-items:center; justify-content:center; border-radius:5px;">
+                    No image
+                </div>
+            }
+
+            <h5 class="mt-2 mb-1">@pet.Name</h5>
+            <p class="mb-1" style="font-size:0.9rem;">Type: @pet.Type</p>
+            <p class="mb-1" style="font-size:0.9rem;">Age: @pet.Age years</p>
+            <p class="mb-1" style="font-size:0.85rem; color:#555;">Likes: @pet.Likes.Count</p>
+
+            <a href="@Url.Action("Details", "Pets", new { id = pet.Id })"
+               class="btn btn-primary btn-sm w-100 mt-2">
+                Details
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,43 @@
+@model petstagram.Models.Pet
+@{
+    ViewBag.Title = "Create Pet";
+}
+
+<h2>Create Pet</h2>
+
+@using (Html.BeginForm("Create", "Pets", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Type)
+        @Html.DropDownListFor(m => m.Type, new SelectList(Enum.GetValues(typeof(petstagram.Models.PetType))), "Select type", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.Type)
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Age)
+        @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number", min = "0" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Description)
+        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4 })
+    </div>
+
+    <div class="form-group">
+        <label>Image</label>
+        <input type="file" name="image" accept="image/*" class="form-control-file" />
+    </div>
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-sm w-50 mt-2">Create</button>
+    </div>
+}

@@ -1,0 +1,111 @@
+﻿body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #333;
+}
+
+.navbar {
+    padding: .5rem 0;
+}
+border-radius: 6px;
+box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+overflow: hidden;
+
+
+.hero-image-wrap {
+    width: 100%;
+    background: linear-gradient(#eef3f6, #e9edf0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 0 0 0;
+}
+
+.hero-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.06);
+    transition: transform .25s ease;
+}
+
+    .hero-img:hover {
+        transform: scale(1.01);
+    }
+
+.hero-body {
+    padding: 34px 48px 48px;
+}
+
+.hero-body .display-4 {
+    font-weight: 300;
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.hero-search {
+    margin-bottom: 18px;
+}
+
+.hero-search .form-control {
+    width: 320px;
+    max-width: 60%;
+}
+
+hr.my-4 {
+    border-top: 1px solid rgba(0,0,0,0.08);
+}
+
+.btn-dark {
+    background-color: #50585b;
+    border-color: #444;
+    color: #fff;
+}
+
+.btn-dark:hover {
+    background-color: #3e4446;
+}
+
+.pet-card {
+    margin-bottom: 20px;
+}
+
+.pet-card .card-img-top {
+    height: 180px;
+    object-fit: cover;
+}
+
+.like-block {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.likes-count {
+    font-weight: 600;
+    color: #555;
+    margin-left: 10px;
+}
+
+.hero-panel {
+    background-color: gainsboro
+}
+
+@media (max-width: 992px) {
+    .hero-panel {
+        margin: 18px;
+    }
+
+    .hero-body {
+        padding: 20px;
+    }
+
+    .hero-search .form-control {
+        width: 220px;
+    }
+
+    .hero-img {
+        width: 100%;
+    }
+}

@@ -1,0 +1,153 @@
+﻿@model petstagram.Models.Pet
+@using Microsoft.AspNet.Identity
+
+@{
+    ViewBag.Title = Model.Name;
+    var userId = User.Identity.GetUserId();
+    var liked = Model.Likes.Any(l => l.UserId == userId);
+    var heartColor = liked ? "red" : "black";
+    var heartSymbol = liked ? "♥" : "♡";
+}
+
+<div class="container mt-4" style="display:flex; gap:20px;">
+
+    <div style="flex:2;">
+        <div class="card mb-4">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img class="card-img-top" src="@Model.ImageUrl" alt="@Model.Name" style="object-fit:cover; height:300px;" />
+            }
+            else
+            {
+                <div style="height:300px; background:#eee; display:flex; align-items:center; justify-content:center;">
+                    No Image
+                </div>
+            }
+
+            <div class="card-body">
+                <h2 class="card-title">@Model.Name</h2>
+                <p class="card-text"><strong>Type:</strong> @Model.Type</p>
+                <p class="card-text"><strong>Age:</strong> @Model.Age years</p>
+                <p class="card-text"><strong>Description:</strong> @Model.Description</p>
+                <p class="card-text"><strong>Added by:</strong> @Model.User.UserName</p>
+
+                <button id="like-btn" class="btn btn-light" data-id="@Model.Id" style="font-size:1.5rem;">
+                    <span class="like-icon" style="color:@heartColor">@heartSymbol</span>
+                </button>
+                <span id="likes-count">@Model.Likes.Count</span>
+
+                <br />
+                <a href="@Url.Action("Index", "Pets")" class="btn btn-primary mt-3">Back to All Pets</a>
+            </div>
+        </div>
+    </div>
+
+    <div style="flex:1; max-height:500px; overflow-y:auto;">
+        <div class="card p-2" style="height:100%; border:1px solid #ccc;">
+            <h4>Comments</h4>
+
+            <textarea id="new-comment-text" class="form-control mb-2" placeholder="Write a comment..." rows="2"></textarea>
+            <button id="add-comment-btn" class="btn btn-primary mb-3">Add Comment</button>
+
+            <div id="comments-list">
+                @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                {
+                    <div class="comment-box mb-2 p-2 border" style="position:relative;">
+                        <strong>@(comment.User != null ? comment.User.UserName : "Anonymous")</strong>
+                        <span class="text-muted" style="font-size:0.8rem;">(@comment.CreatedAt.ToLocalTime().ToString("g"))</span>
+
+                        @if (comment.UserId == userId)
+                        {
+                            <button class="delete-comment-btn btn btn-sm btn-danger"
+                                    data-id="@comment.Id"
+                                    style="position:absolute; right:5px; top:5px;">
+                                🗑
+                            </button>
+                        }
+
+                        <p class="mb-0">@comment.Text</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const btn = document.getElementById("like-btn");
+            const petId = btn.dataset.id;
+            const icon = btn.querySelector(".like-icon");
+            const likesCountElem = document.getElementById("likes-count");
+
+            btn.addEventListener("click", function () {
+                fetch('/Pets/ToggleLike', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'petId=' + encodeURIComponent(petId)
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            likesCountElem.innerText = data.likesCount;
+                            icon.innerText = data.liked ? '♥' : '♡';
+                            icon.style.color = data.liked ? 'red' : 'black';
+                        } else {
+                            console.error("ToggleLike failed:", data.message);
+                        }
+                    })
+                    .catch(err => console.error("Request failed:", err));
+            });
+
+            document.getElementById("add-comment-btn").addEventListener("click", function () {
+                const text = document.getElementById("new-comment-text").value.trim();
+                if (!text) return;
+
+                fetch('/Pets/AddComment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'petId=' + encodeURIComponent(petId) + '&text=' + encodeURIComponent(text)
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            const div = document.createElement("div");
+                            div.classList.add("comment-box", "mb-2", "p-2", "border");
+                            div.style.position = "relative";
+                            div.innerHTML = `
+                        <strong>${data.userName}</strong>
+                        <span class="text-muted" style="font-size:0.8rem;">(${data.createdAt})</span>
+                        <button class="delete-comment-btn btn btn-sm btn-danger" data-id="${data.id}" style="position:absolute; right:5px; top:5px;">🗑</button>
+                        <p class="mb-0">${data.text}</p>
+                    `;
+                            document.getElementById("comments-list").prepend(div);
+                            document.getElementById("new-comment-text").value = "";
+                        } else {
+                            alert("Failed to add comment.");
+                        }
+                    });
+            });
+
+            document.getElementById("comments-list").addEventListener("click", function (e) {
+                if (e.target.classList.contains("delete-comment-btn")) {
+                    const btn = e.target;
+                    const commentId = btn.dataset.id;
+
+                    fetch('/Pets/DeleteComment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: 'commentId=' + encodeURIComponent(commentId)
+                    })
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                btn.closest(".comment-box").remove();
+                            }
+                        });
+                }
+            });
+        });
+    </script>
+}
