@@ -20,7 +20,7 @@ Petstagram е уеб приложение, разработено с **ASP.NET M
 * CSS3
 * Bootstrap 4
 * JavaScript (jQuery)
-* SQL Server / LocalDB
+* SQL Server / LocalDB – базата данни, използвана за съхранение на данни
 * AJAX за асинхронни операции (харесвания и коментари)
 
 ---
